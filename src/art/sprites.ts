@@ -241,6 +241,64 @@ export const SPRITES: Record<string, SpriteDef> = {
     },
   },
 
+  tesla: {
+    w: 16,
+    h: 16,
+    draw: (p) => {
+      towerBase(p);
+      // bobine
+      p(5, 2, 6, 10, PAL.void);
+      p(6, 3, 4, 8, PAL.gold);
+      p(6, 4, 4, 1, PAL.rockL);
+      p(6, 6, 4, 1, PAL.rockL);
+      p(6, 8, 4, 1, PAL.rockL);
+      // sphère
+      p(5, 0, 6, 4, PAL.void);
+      p(6, 1, 4, 2, PAL.yellow);
+      p(7, 1, 1, 1, PAL.white);
+      // étincelles
+      p(3, 1, 1, 1, PAL.yellow);
+      p(12, 2, 1, 1, PAL.yellow);
+    },
+  },
+  railgun: {
+    w: 16,
+    h: 16,
+    draw: (p) => {
+      towerBase(p);
+      // deux rails longs
+      p(5, 0, 6, 10, PAL.void);
+      p(6, 0, 1, 9, PAL.light);
+      p(9, 0, 1, 9, PAL.light);
+      p(7, 1, 2, 7, PAL.blueD);
+      p(7, 2, 2, 1, PAL.cyan);
+      p(7, 5, 2, 1, PAL.cyan);
+      // culasse
+      p(4, 8, 8, 5, PAL.void);
+      p(5, 9, 6, 3, PAL.steelL);
+      p(6, 10, 4, 1, PAL.white);
+    },
+  },
+  relay: {
+    w: 16,
+    h: 16,
+    draw: (p) => {
+      towerBase(p);
+      // antenne
+      p(7, 0, 2, 6, PAL.void);
+      p(7, 1, 1, 4, PAL.light);
+      p(6, 0, 4, 1, PAL.green);
+      // coupole
+      p(4, 5, 8, 7, PAL.void);
+      p(5, 6, 6, 5, PAL.greenD);
+      p(5, 6, 5, 4, PAL.green);
+      p(6, 7, 2, 1, PAL.white);
+      // ondes
+      p(2, 6, 1, 3, PAL.green);
+      p(13, 6, 1, 3, PAL.green);
+    },
+  },
+
   // ----- Ennemis (orientés vers la droite) -----
   drone: {
     w: 12,

@@ -3,7 +3,7 @@
 Tower defense spatial en pixel art, jouable dans le navigateur (PC et mobile).
 Chaque partie se joue sur un secteur généré à partir d'une seed ; le défi du jour est le même pour tout le monde.
 
-**Version actuelle : prototype v0.1.** 10 vagues, 4 tourelles, 3 ennemis, carte procédurale.
+**Version actuelle : prototype v0.1.** 10 vagues, 7 tourelles, 3 ennemis, carte procédurale.
 
 ## Démarrer en local
 
@@ -60,7 +60,7 @@ le test échoue si un bon joueur ne gagne plus, ou si un joueur inefficace gagne
 
 | Action | PC | Mobile |
 | --- | --- | --- |
-| Choisir une tourelle | Clic ou touches 1 à 4 | Tap sur la barre |
+| Choisir une tourelle | Clic ou touches 1 à 7 | Tap sur la barre |
 | Construire | Clic sur une case libre | Tap sur la case, puis « Construire » (ou second tap) |
 | Améliorer, vendre, cibler | Clic sur la tourelle (U pour améliorer) | Tap sur la tourelle |
 | Annuler | Échap ou clic droit | Tap hors de la grille |

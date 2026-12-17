@@ -94,6 +94,78 @@ describe('simulation', () => {
   });
 });
 
+describe('nouvelles tourelles', () => {
+  /** Simulation de test : vague lancée, file d'apparition vidée, ennemis posés à la main. */
+  function setup() {
+    const sim = new Simulation('orion');
+    sim.credits = 10000;
+    sim.startWave();
+    (sim as unknown as { spawnQueue: unknown[] }).spawnQueue = [];
+    return sim;
+  }
+  function addEnemy(sim: Simulation, dist: number, type: 'drone' | 'cruiser' = 'drone') {
+    const p = sim.positionAt(dist);
+    const e = { id: 1000 + sim.enemies.length, type, hp: 500, maxHp: 500, dist, x: p.x, y: p.y, slowUntil: 0, slowFactor: 0, alive: true };
+    sim.enemies.push(e);
+    return e;
+  }
+  function spotNear(sim: Simulation, dist: number, maxD: number) {
+    const p = sim.positionAt(dist);
+    for (let y = 0; y < MAP_H; y++)
+      for (let x = 0; x < MAP_W; x++)
+        if (sim.checkBuild('blaster', x, y) === 'ok' && Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y) <= maxD) return { x, y };
+    throw new Error('pas de case libre');
+  }
+  /** Fige les ennemis : on teste les tirs, pas le déplacement. */
+  function freeze(sim: Simulation) {
+    (sim as unknown as { moveEnemies: () => void }).moveEnemies = () => {};
+  }
+
+  it('la bobine Tesla rebondit sur plusieurs ennemis', () => {
+    const sim = setup();
+    freeze(sim);
+    const es = [addEnemy(sim, 10), addEnemy(sim, 10.6), addEnemy(sim, 11.2)];
+    const spot = spotNear(sim, 10, 2);
+    sim.build('tesla', spot.x, spot.y);
+    sim.step();
+    expect(es.every((e) => e.hp < 500)).toBe(true);
+    expect(sim.events.some((ev) => ev.type === 'chain')).toBe(true);
+  });
+
+  it('le railgun transperce et ignore le blindage', () => {
+    const sim = setup();
+    freeze(sim);
+    const a = addEnemy(sim, 10, 'cruiser');
+    const b = addEnemy(sim, 10, 'cruiser');
+    const spot = spotNear(sim, 10, 4);
+    sim.build('railgun', spot.x, spot.y);
+    sim.step();
+    expect(a.hp).toBe(500 - TOWERS.railgun.damage);
+    expect(b.hp).toBe(500 - TOWERS.railgun.damage);
+  });
+
+  it('le relais amplifie les tourelles voisines sans se cumuler', () => {
+    const sim = new Simulation('orion');
+    sim.credits = 10000;
+    let pair: { a: { x: number; y: number }; b: { x: number; y: number }; c: { x: number; y: number } } | null = null;
+    for (let y = 1; y < MAP_H - 1 && !pair; y++)
+      for (let x = 1; x < MAP_W - 1 && !pair; x++) {
+        if ([[x, y], [x + 1, y], [x - 1, y]].every(([cx, cy]) => sim.checkBuild('blaster', cx, cy) === 'ok'))
+          pair = { a: { x, y }, b: { x: x + 1, y }, c: { x: x - 1, y } };
+      }
+    expect(pair).not.toBeNull();
+    const t = sim.build('blaster', pair!.a.x, pair!.a.y)!;
+    const base = sim.towerStats(t).damage;
+    const r1 = sim.build('relay', pair!.b.x, pair!.b.y)!;
+    expect(sim.towerStats(t).damage).toBeCloseTo(base * 1.2);
+    sim.build('relay', pair!.c.x, pair!.c.y);
+    expect(sim.towerStats(t).damage).toBeCloseTo(base * 1.2);
+    sim.upgrade(r1.id);
+    expect(sim.towerStats(t).damage).toBeCloseTo(base * 1.3);
+    expect(sim.boostedBy(r1)).toEqual([t]);
+  });
+});
+
 describe('équilibrage (bot)', () => {
   it('un bon joueur gagne, un joueur inefficace perd avant la fin', () => {
     const seeds = ['a', 'b', 'c', 'd', 'e', 'f'];

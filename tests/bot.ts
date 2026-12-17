@@ -34,7 +34,12 @@ function spend(sim: Simulation, skill: number): void {
   const reserve = Math.round((1 - skill) * sim.credits);
   for (let guard = 0; guard < 30; guard++) {
     const budget = sim.credits - reserve;
-    const plan: TowerType[] = sim.wave >= 4 ? ['laser', 'plasma', 'cryo', 'blaster'] : ['blaster', 'plasma'];
+    const plan: TowerType[] =
+      sim.wave >= 6
+        ? ['railgun', 'laser', 'tesla', 'plasma', 'cryo', 'blaster']
+        : sim.wave >= 4
+          ? ['laser', 'tesla', 'plasma', 'cryo', 'blaster']
+          : ['blaster', 'plasma'];
     const count = (t: TowerType) => sim.towers.filter((tw) => tw.type === t).length;
     const wanted = plan.find((t) => TOWERS[t].cost <= budget && count(t) <= sim.towers.length / plan.length + 1);
     if (wanted) {

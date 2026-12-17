@@ -16,9 +16,12 @@ export interface GameHooks {
 }
 
 interface Effect {
-  kind: 'ring' | 'flash' | 'spark';
+  kind: 'ring' | 'flash' | 'spark' | 'line';
   x: number;
   y: number;
+  /** Lignes (arc électrique, railgun) : points en pixels. */
+  points?: { x: number; y: number }[];
+  width?: number;
   vx?: number;
   vy?: number;
   radius: number;
@@ -180,6 +183,35 @@ export class GameScene extends Phaser.Scene {
       case 'pulse':
         this.effects.push({ kind: 'ring', x: e.x * TILE, y: e.y * TILE, radius: e.radius * TILE, color: hex(e.color), ttl: 0.4, life: 0.4 });
         break;
+      case 'chain': {
+        // Arc en zigzag entre chaque point.
+        const pts: { x: number; y: number }[] = [];
+        for (let i = 0; i < e.points.length - 1; i++) {
+          const a = e.points[i];
+          const b = e.points[i + 1];
+          for (let k = 0; k < 4; k++) {
+            const f = k / 4;
+            const j = k === 0 ? 0 : (Math.random() - 0.5) * 4;
+            pts.push({ x: (a.x + (b.x - a.x) * f) * TILE + j, y: (a.y + (b.y - a.y) * f) * TILE + j });
+          }
+        }
+        const last = e.points[e.points.length - 1];
+        pts.push({ x: last.x * TILE, y: last.y * TILE });
+        this.effects.push({ kind: 'line', x: 0, y: 0, points: pts, width: 1, radius: 0, color: hex(e.color), ttl: 0.15, life: 0.15 });
+        for (const pt of e.points.slice(1)) {
+          this.effects.push({ kind: 'flash', x: pt.x * TILE, y: pt.y * TILE, radius: 2, color: 0xffffff, ttl: 0.1, life: 0.1 });
+        }
+        break;
+      }
+      case 'rail': {
+        const pts = [
+          { x: e.x1 * TILE, y: e.y1 * TILE },
+          { x: e.x2 * TILE, y: e.y2 * TILE },
+        ];
+        this.effects.push({ kind: 'line', x: 0, y: 0, points: pts, width: 3, radius: 0, color: 0x2ce8f5, ttl: 0.3, life: 0.3 });
+        this.effects.push({ kind: 'line', x: 0, y: 0, points: pts, width: 1, radius: 0, color: 0xffffff, ttl: 0.2, life: 0.2 });
+        break;
+      }
       case 'kill': {
         const color = e.enemy === 'swarm' ? 0x63c74d : e.enemy === 'cruiser' ? 0xb55088 : 0xe43b44;
         for (let i = 0; i < 6; i++) {
@@ -260,6 +292,12 @@ export class GameScene extends Phaser.Scene {
       g.fillStyle(0xffffff, 0.08).fillCircle(t.x * TILE + 8, t.y * TILE + 8, st.range * TILE);
       g.lineStyle(1, 0xffffff, 0.5).strokeCircle(t.x * TILE + 8, t.y * TILE + 8, st.range * TILE);
       g.lineStyle(1, 0xfee761, 1).strokeRect(t.x * TILE + 0.5, t.y * TILE + 0.5, TILE - 1, TILE - 1);
+      if (TOWERS[t.type].attack === 'aura') {
+        // Relais : encadre les tourelles qu'il amplifie.
+        for (const b of s.sim.boostedBy(t)) {
+          g.lineStyle(1, 0x63c74d, 1).strokeRect(b.x * TILE + 1.5, b.y * TILE + 1.5, TILE - 3, TILE - 3);
+        }
+      }
       return;
     }
     if (sel.kind === 'build') {
@@ -318,6 +356,13 @@ export class GameScene extends Phaser.Scene {
       const k = fx.ttl / fx.life;
       if (fx.kind === 'ring') {
         g.lineStyle(1, fx.color, k).strokeCircle(fx.x, fx.y, fx.radius * (1 - k * 0.6));
+      } else if (fx.kind === 'line' && fx.points) {
+        g.lineStyle(fx.width ?? 1, fx.color, k);
+        for (let i = 0; i < fx.points.length - 1; i++) {
+          const a = fx.points[i];
+          const b = fx.points[i + 1];
+          g.lineBetween(a.x, a.y, b.x, b.y);
+        }
       } else if (fx.kind === 'flash') {
         g.fillStyle(fx.color, k).fillCircle(fx.x, fx.y, fx.radius);
       } else {
