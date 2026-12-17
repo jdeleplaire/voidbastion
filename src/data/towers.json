@@ -9,7 +9,10 @@
     "attack": "bullet",
     "projectileSpeed": 12,
     "color": "#2ce8f5",
-    "upgradeCosts": [40, 80],
+    "upgradeCosts": [
+      40,
+      80
+    ],
     "damagePerLevel": 0.5,
     "rangePerLevel": 0.5
   },
@@ -24,7 +27,10 @@
     "attack": "splash",
     "projectileSpeed": 7,
     "color": "#f77622",
-    "upgradeCosts": [80, 150],
+    "upgradeCosts": [
+      80,
+      150
+    ],
     "damagePerLevel": 0.5,
     "rangePerLevel": 0.25
   },
@@ -39,7 +45,10 @@
     "slowDuration": 1.5,
     "attack": "pulse",
     "color": "#8be9ff",
-    "upgradeCosts": [60, 110],
+    "upgradeCosts": [
+      60,
+      110
+    ],
     "damagePerLevel": 0.5,
     "rangePerLevel": 0.5
   },
@@ -54,8 +63,63 @@
     "rampTime": 2,
     "attack": "beam",
     "color": "#e43b44",
-    "upgradeCosts": [100, 180],
+    "upgradeCosts": [
+      100,
+      180
+    ],
     "damagePerLevel": 0.5,
     "rangePerLevel": 0.5
+  },
+  "tesla": {
+    "name": "Bobine Tesla",
+    "description": "Arc électrique qui rebondit sur 3 ennemis proches (-20 % à chaque saut).",
+    "cost": 90,
+    "range": 2.5,
+    "cooldown": 0.9,
+    "damage": 10,
+    "chains": 3,
+    "chainRange": 1.5,
+    "chainFalloff": 0.8,
+    "attack": "chain",
+    "color": "#fee761",
+    "upgradeCosts": [
+      70,
+      130
+    ],
+    "damagePerLevel": 0.5,
+    "rangePerLevel": 0.25
+  },
+  "railgun": {
+    "name": "Railgun",
+    "description": "Tir lent à très longue portée qui transperce tous les ennemis alignés et ignore le blindage.",
+    "cost": 150,
+    "range": 5,
+    "cooldown": 2.5,
+    "damage": 40,
+    "attack": "rail",
+    "color": "#c0cbdc",
+    "upgradeCosts": [
+      120,
+      200
+    ],
+    "damagePerLevel": 0.5,
+    "rangePerLevel": 0.5
+  },
+  "relay": {
+    "name": "Relais d'amplification",
+    "description": "Ne tire pas. Augmente de 20 % les dégâts des tourelles adjacentes (non cumulable).",
+    "cost": 120,
+    "range": 1.5,
+    "cooldown": 0,
+    "damage": 0,
+    "buff": 0.2,
+    "attack": "aura",
+    "color": "#63c74d",
+    "upgradeCosts": [
+      90,
+      160
+    ],
+    "damagePerLevel": 0.5,
+    "rangePerLevel": 0
   }
 }

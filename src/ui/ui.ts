@@ -241,15 +241,24 @@ export class GameUI implements GameHooks {
         const upCost = sim.upgradeCost(t);
         const onDeposit = sim.map.tiles[t.y][t.x] === 'deposit';
         const onNebula = sim.map.tiles[t.y][t.x] === 'nebula';
-        key = `tower|${t.id}|${t.level}|${t.priority}|${t.kills}|${sim.credits >= (upCost ?? Infinity)}`;
-        const dmg = def.attack === 'beam' ? `${st.damage.toFixed(0)}/s (jusqu'à ×${def.rampMax})` : st.damage.toFixed(0);
+        key = `tower|${t.id}|${t.level}|${t.priority}|${t.kills}|${sim.credits >= (upCost ?? Infinity)}|${st.boost}|${sim.towers.length}`;
+        const isRelay = def.attack === 'aura';
+        const dmg =
+          def.attack === 'beam'
+            ? `Dégâts ${st.damage.toFixed(0)}/s (jusqu'à ×${def.rampMax})`
+            : def.attack === 'chain'
+              ? `Dégâts ${st.damage.toFixed(0)} (${(def.chains ?? 3) + 1} cibles)`
+              : isRelay
+                ? `Bonus +${Math.round(sim.relayBuff(t) * 100)} % · ${sim.boostedBy(t).length} tourelle(s)`
+                : `Dégâts ${st.damage.toFixed(0)}`;
         html = `
           <div class="panel-title">${def.name} <span class="muted">· niv. ${t.level}/${MAX_LEVEL}</span>
             <button class="icon" data-action="close" aria-label="Fermer">×</button></div>
           <div class="panel-stats">
-            <span>Dégâts ${dmg}</span><span>Portée ${st.range.toFixed(1)}</span><span>Éliminations ${t.kills}</span>
+            <span>${dmg}</span>${isRelay ? '' : `<span>Portée ${st.range.toFixed(1)}</span><span>Éliminations ${t.kills}</span>`}
           </div>
           ${onDeposit ? '<p class="muted">Sur gisement : +1 crédit par élimination.</p>' : ''}
+          ${st.boost > 0 ? `<p class="muted">Amplifiée par un relais : dégâts +${Math.round(st.boost * 100)} %.</p>` : ''}
           ${onNebula ? '<p class="muted">Dans une nébuleuse : portée -25 %.</p>' : ''}
           <div class="panel-actions">
             ${
@@ -257,7 +266,7 @@ export class GameUI implements GameHooks {
                 ? `<button data-action="upgrade" class="primary" ${sim.credits < upCost ? 'disabled' : ''}>Améliorer · ${upCost} ◆</button>`
                 : '<button disabled>Niveau max</button>'
             }
-            <button data-action="priority">Cible : ${PRIORITY_LABEL[t.priority]}</button>
+            ${isRelay ? '' : `<button data-action="priority">Cible : ${PRIORITY_LABEL[t.priority]}</button>`}
             <button data-action="sell">Vendre · +${sim.sellValue(t)} ◆</button>
           </div>`;
       }

@@ -15,9 +15,9 @@ export interface GameMap {
   path: Cell[];
 }
 
-export type TowerType = 'blaster' | 'plasma' | 'cryo' | 'laser';
+export type TowerType = 'blaster' | 'plasma' | 'cryo' | 'laser' | 'tesla' | 'railgun' | 'relay';
 export type EnemyType = 'drone' | 'swarm' | 'cruiser';
-export type AttackKind = 'bullet' | 'splash' | 'pulse' | 'beam';
+export type AttackKind = 'bullet' | 'splash' | 'pulse' | 'beam' | 'chain' | 'rail' | 'aura';
 export type TargetPriority = 'first' | 'last' | 'strong' | 'close';
 
 export interface TowerDef {
@@ -41,6 +41,12 @@ export interface TowerDef {
   /** Multiplicateur maximal atteint par le rayon après rampTime secondes. */
   rampMax?: number;
   rampTime?: number;
+  /** Arc électrique : nombre de rebonds, distance max d'un rebond (cases), dégâts conservés à chaque rebond. */
+  chains?: number;
+  chainRange?: number;
+  chainFalloff?: number;
+  /** Relais : bonus de dégâts donné aux tourelles à portée (0.2 = +20 %), multiplié par damagePerLevel. */
+  buff?: number;
   upgradeCosts: number[];
   damagePerLevel: number;
   rangePerLevel: number;
@@ -120,6 +126,8 @@ export type SimEvent =
   | { type: 'hit'; x: number; y: number; color: string }
   | { type: 'explosion'; x: number; y: number; radius: number; color: string }
   | { type: 'pulse'; x: number; y: number; radius: number; color: string }
+  | { type: 'chain'; points: { x: number; y: number }[]; color: string }
+  | { type: 'rail'; x1: number; y1: number; x2: number; y2: number; color: string }
   | { type: 'kill'; x: number; y: number; enemy: EnemyType; reward: number }
   | { type: 'coreHit'; damage: number }
   | { type: 'waveStart'; wave: number }

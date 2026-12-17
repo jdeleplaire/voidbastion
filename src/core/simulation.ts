@@ -20,7 +20,7 @@ import type {
 export const TOWERS = towersData as Record<TowerType, TowerDef>;
 export const ENEMIES = enemiesData as Record<EnemyType, EnemyDef>;
 export const WAVES = wavesData as WaveDef[];
-export const TOWER_ORDER: TowerType[] = ['blaster', 'plasma', 'cryo', 'laser'];
+export const TOWER_ORDER: TowerType[] = ['blaster', 'plasma', 'cryo', 'laser', 'tesla', 'railgun', 'relay'];
 
 /** Pas de simulation fixe : la logique ne dépend jamais du temps réel. */
 export const DT = 1 / 60;
@@ -32,12 +32,16 @@ export const NEBULA_RANGE = 0.75;
 export const MAX_LEVEL = 3;
 /** Croissance des PV ennemis par vague. */
 export const HP_GROWTH = 0.28;
+/** Demi-largeur du tir de railgun, en cases. */
+export const RAIL_WIDTH = 0.4;
 export const PRIORITIES: TargetPriority[] = ['first', 'last', 'strong', 'close'];
 
 export interface TowerStats {
   range: number;
   damage: number;
   cooldown: number;
+  /** Bonus de dégâts reçu d'un relais voisin (0 si aucun). */
+  boost: number;
 }
 
 export type BuildCheck = 'ok' | 'not-buildable' | 'occupied' | 'credits' | 'phase';
@@ -159,13 +163,46 @@ export class Simulation {
   towerStats(tower: Pick<Tower, 'type' | 'level' | 'x' | 'y'>): TowerStats {
     const def = TOWERS[tower.type];
     const lvl = tower.level - 1;
-    let range = def.range + def.rangePerLevel * lvl;
-    if (this.map.tiles[tower.y]?.[tower.x] === 'nebula') range *= NEBULA_RANGE;
+    const { range } = this.towerStatsRaw(tower);
+    const boost = def.attack === 'aura' ? 0 : this.boostAt(tower.x, tower.y);
     return {
       range,
-      damage: def.damage * (1 + def.damagePerLevel * lvl),
+      damage: def.damage * (1 + def.damagePerLevel * lvl) * (1 + boost),
       cooldown: def.cooldown,
+      boost,
     };
+  }
+
+  /** Bonus d'un relais selon son niveau (0.2, 0.3, 0.4 par défaut). */
+  relayBuff(relay: Pick<Tower, 'type' | 'level'>): number {
+    const def = TOWERS[relay.type];
+    return (def.buff ?? 0) * (1 + def.damagePerLevel * (relay.level - 1));
+  }
+
+  /** Bonus de dégâts sur une case : le meilleur relais à portée (les relais ne se cumulent pas). */
+  boostAt(x: number, y: number): number {
+    let best = 0;
+    for (const r of this.towers) {
+      if (TOWERS[r.type].attack !== 'aura' || (r.x === x && r.y === y)) continue;
+      const range = this.towerStatsRaw(r).range;
+      if (Math.hypot(r.x - x, r.y - y) <= range) best = Math.max(best, this.relayBuff(r));
+    }
+    return best;
+  }
+
+  /** Tourelles qui profitent d'un relais donné. */
+  boostedBy(relay: Tower): Tower[] {
+    const range = this.towerStatsRaw(relay).range;
+    return this.towers.filter(
+      (t) => t !== relay && TOWERS[t.type].attack !== 'aura' && Math.hypot(t.x - relay.x, t.y - relay.y) <= range,
+    );
+  }
+
+  private towerStatsRaw(tower: Pick<Tower, 'type' | 'level' | 'x' | 'y'>): { range: number } {
+    const def = TOWERS[tower.type];
+    let range = def.range + def.rangePerLevel * (tower.level - 1);
+    if (this.map.tiles[tower.y]?.[tower.x] === 'nebula') range *= NEBULA_RANGE;
+    return { range };
   }
 
   // ---------- Vagues ----------
@@ -346,7 +383,26 @@ export class Simulation {
         continue;
       }
 
+      if (def.attack === 'aura') continue;
       if (tower.cooldown > 0) continue;
+
+      if (def.attack === 'chain') {
+        const first = this.findTarget(tower, st.range);
+        if (!first) continue;
+        this.fireChain(tower, first, st.damage, def);
+        tower.cooldown = st.cooldown;
+        this.events.push({ type: 'shot', towerId: tower.id });
+        continue;
+      }
+
+      if (def.attack === 'rail') {
+        const target = this.findTarget(tower, st.range);
+        if (!target) continue;
+        this.fireRail(tower, target, st.range, st.damage, def.color);
+        tower.cooldown = st.cooldown;
+        this.events.push({ type: 'shot', towerId: tower.id });
+        continue;
+      }
 
       if (def.attack === 'pulse') {
         const hit = this.enemies.filter((e) => e.alive && this.inRange(tower, e, st.range));
@@ -379,6 +435,49 @@ export class Simulation {
       tower.cooldown = st.cooldown;
       this.events.push({ type: 'shot', towerId: tower.id });
     }
+  }
+
+  /** Arc électrique : touche la cible puis rebondit vers l'ennemi le plus proche pas encore touché. */
+  private fireChain(tower: Tower, first: Enemy, damage: number, def: TowerDef): void {
+    const hit = new Set<number>();
+    const points = [{ x: tower.x + 0.5, y: tower.y + 0.5 }];
+    let current: Enemy | null = first;
+    let dmg = damage;
+    for (let i = 0; i <= (def.chains ?? 3) && current; i++) {
+      hit.add(current.id);
+      points.push({ x: current.x, y: current.y });
+      const from: Enemy = current;
+      this.damage(from, Math.max(1, dmg - ENEMIES[from.type].armor), tower);
+      dmg *= def.chainFalloff ?? 0.8;
+      current = null;
+      let bestD = def.chainRange ?? 1.5;
+      for (const e of this.enemies) {
+        if (!e.alive || hit.has(e.id)) continue;
+        const d = Math.hypot(e.x - from.x, e.y - from.y);
+        if (d <= bestD) {
+          bestD = d;
+          current = e;
+        }
+      }
+    }
+    this.events.push({ type: 'chain', points, color: def.color });
+  }
+
+  /** Railgun : tir instantané en ligne droite jusqu'au bout de la portée, qui traverse tout et ignore le blindage. */
+  private fireRail(tower: Tower, target: Enemy, range: number, damage: number, color: string): void {
+    const x1 = tower.x + 0.5;
+    const y1 = tower.y + 0.5;
+    const len = Math.hypot(target.x - x1, target.y - y1) || 1;
+    const dx = (target.x - x1) / len;
+    const dy = (target.y - y1) / len;
+    for (const e of this.enemies) {
+      if (!e.alive) continue;
+      const along = (e.x - x1) * dx + (e.y - y1) * dy;
+      if (along < 0 || along > range) continue;
+      const across = Math.abs((e.x - x1) * dy - (e.y - y1) * dx);
+      if (across <= RAIL_WIDTH) this.damage(e, damage, tower);
+    }
+    this.events.push({ type: 'rail', x1, y1, x2: x1 + dx * range, y2: y1 + dy * range, color });
   }
 
   private updateProjectiles(): void {
