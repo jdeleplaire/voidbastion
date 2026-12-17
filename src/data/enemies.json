@@ -1,0 +1,5 @@
+{
+  "drone": { "name": "Drone éclaireur", "hp": 20, "speed": 2.2, "armor": 0, "reward": 2, "coreDamage": 1 },
+  "swarm": { "name": "Essaim", "hp": 8, "speed": 1.8, "armor": 0, "reward": 1, "coreDamage": 1 },
+  "cruiser": { "name": "Croiseur blindé", "hp": 90, "speed": 0.8, "armor": 5, "reward": 8, "coreDamage": 2 }
+}

@@ -1,0 +1,12 @@
+[
+  { "groups": [{ "enemy": "drone", "count": 8, "interval": 1.0 }] },
+  { "groups": [{ "enemy": "drone", "count": 12, "interval": 0.8 }] },
+  { "groups": [{ "enemy": "swarm", "count": 16, "interval": 0.35 }, { "enemy": "drone", "count": 4, "interval": 1, "delay": 6 }] },
+  { "groups": [{ "enemy": "drone", "count": 10, "interval": 0.7 }, { "enemy": "cruiser", "count": 1, "interval": 1, "delay": 4 }] },
+  { "groups": [{ "enemy": "cruiser", "count": 3, "interval": 3 }, { "enemy": "swarm", "count": 12, "interval": 0.3, "delay": 2 }] },
+  { "groups": [{ "enemy": "drone", "count": 16, "interval": 0.5 }, { "enemy": "swarm", "count": 16, "interval": 0.3, "delay": 5 }] },
+  { "groups": [{ "enemy": "cruiser", "count": 5, "interval": 2.5 }, { "enemy": "drone", "count": 10, "interval": 0.6, "delay": 3 }] },
+  { "groups": [{ "enemy": "swarm", "count": 30, "interval": 0.25 }, { "enemy": "cruiser", "count": 3, "interval": 3, "delay": 4 }] },
+  { "groups": [{ "enemy": "drone", "count": 20, "interval": 0.4 }, { "enemy": "cruiser", "count": 6, "interval": 2, "delay": 2 }] },
+  { "groups": [{ "enemy": "cruiser", "count": 8, "interval": 1.8 }, { "enemy": "swarm", "count": 30, "interval": 0.25, "delay": 3 }, { "enemy": "drone", "count": 20, "interval": 0.4, "delay": 8 }] }
+]

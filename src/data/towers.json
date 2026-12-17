@@ -1,0 +1,61 @@
+{
+  "blaster": {
+    "name": "Blaster",
+    "description": "Mono-cible, cadence élevée. Peu efficace contre le blindage.",
+    "cost": 50,
+    "range": 3,
+    "cooldown": 0.4,
+    "damage": 6,
+    "attack": "bullet",
+    "projectileSpeed": 12,
+    "color": "#2ce8f5",
+    "upgradeCosts": [40, 80],
+    "damagePerLevel": 0.5,
+    "rangePerLevel": 0.5
+  },
+  "plasma": {
+    "name": "Canon à plasma",
+    "description": "Explosion qui touche tout un groupe.",
+    "cost": 100,
+    "range": 2.5,
+    "cooldown": 1.5,
+    "damage": 16,
+    "splash": 1,
+    "attack": "splash",
+    "projectileSpeed": 7,
+    "color": "#f77622",
+    "upgradeCosts": [80, 150],
+    "damagePerLevel": 0.5,
+    "rangePerLevel": 0.25
+  },
+  "cryo": {
+    "name": "Émetteur cryo",
+    "description": "Onde qui ralentit de 40 % tous les ennemis proches.",
+    "cost": 75,
+    "range": 2,
+    "cooldown": 1.2,
+    "damage": 2,
+    "slow": 0.4,
+    "slowDuration": 1.5,
+    "attack": "pulse",
+    "color": "#8be9ff",
+    "upgradeCosts": [60, 110],
+    "damagePerLevel": 0.5,
+    "rangePerLevel": 0.5
+  },
+  "laser": {
+    "name": "Rayon laser",
+    "description": "Rayon continu qui ignore le blindage et monte en puissance sur la même cible.",
+    "cost": 125,
+    "range": 3.5,
+    "cooldown": 0,
+    "damage": 9,
+    "rampMax": 3,
+    "rampTime": 2,
+    "attack": "beam",
+    "color": "#e43b44",
+    "upgradeCosts": [100, 180],
+    "damagePerLevel": 0.5,
+    "rangePerLevel": 0.5
+  }
+}

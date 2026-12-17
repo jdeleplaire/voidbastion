@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0b0e1a" />
+    <meta name="description" content="Void Bastion — tower defense spatial en pixel art, jouable dans le navigateur." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Void Bastion</title>
+  </head>
+  <body>
+    <div id="app">
+      <header id="hud">
+        <span class="stat core" id="hud-core">♥ 20</span>
+        <span class="stat credits" id="hud-credits">◆ 150</span>
+        <span class="stat" id="hud-wave">Vague 1/10</span>
+        <span class="seed" id="hud-seed"></span>
+        <span class="spacer"></span>
+        <button id="btn-speed" title="Vitesse (F)">×1</button>
+        <button id="btn-pause" title="Pause (P)" aria-label="Pause">❚❚</button>
+      </header>
+
+      <main id="game">
+        <div id="panel" hidden></div>
+        <div id="toast" role="status" aria-live="polite"></div>
+      </main>
+
+      <footer id="bar">
+        <div id="tower-buttons"></div>
+        <button id="btn-wave" class="primary">Lancer la vague 1</button>
+      </footer>
+    </div>
+
+    <div id="menu" class="overlay" hidden>
+      <div class="card">
+        <h1>VOID BASTION</h1>
+        <p class="muted">Défends le noyau de la station contre 10 vagues. Chaque seed génère un secteur différent.</p>
+        <button id="btn-daily" class="primary big"><span id="daily-label">Défi du jour</span></button>
+        <p class="muted small" id="daily-best"></p>
+        <button id="btn-free" class="big">Partie libre (seed aléatoire)</button>
+        <form id="seed-form" class="seed-form">
+          <input id="seed-input" type="text" maxlength="40" placeholder="Saisir une seed…" autocomplete="off" />
+          <button type="submit">Jouer</button>
+        </form>
+        <details class="help">
+          <summary>Commandes</summary>
+          <ul>
+            <li><b>Construire</b> : choisis une tourelle en bas, puis une case libre (au tactile : deux taps).</li>
+            <li><b>Améliorer, vendre, changer de cible</b> : clique ou tape sur une tourelle.</li>
+            <li><b>Clavier</b> : 1 à 4 tourelles · Espace vague · F vitesse · P pause · U améliorer · Échap annuler.</li>
+            <li><b>Cases</b> : astéroïdes non constructibles · gisements +1 crédit par élimination · nébuleuses portée -25 %.</li>
+          </ul>
+        </details>
+        <p class="muted small version">Prototype v0.1</p>
+      </div>
+    </div>
+
+    <div id="gameover" class="overlay" hidden></div>
+
+    <div id="rotate" class="overlay">
+      <div class="card"><p>Tourne ton appareil en mode paysage pour jouer.</p></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
